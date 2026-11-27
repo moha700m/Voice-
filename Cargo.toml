@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/vs-dsp", "crates/vs-engine"]
+members = ["crates/vs-dsp", "crates/vs-engine", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
