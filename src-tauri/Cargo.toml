@@ -4,6 +4,7 @@ description = "Voice Studio — real-time voice changer, noise suppression and s
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+rust-version.workspace = true
 publish = false
 default-run = "voice-studio"
 

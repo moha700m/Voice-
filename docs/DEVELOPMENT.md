@@ -4,7 +4,7 @@
 
 | Tool | Version | Notes |
 |---|---|---|
-| Rust | stable ≥ 1.80 (built with 1.97) | `rustup default stable` |
+| Rust | stable ≥ 1.87 (tested with 1.97 and 1.100) | `rustup default stable` |
 | Node.js | 22 LTS | npm 10 |
 | Windows | 10/11 x64 | MSVC build tools (*Desktop development with C++*) and WebView2 |
 

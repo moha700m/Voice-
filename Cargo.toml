@@ -6,7 +6,7 @@ members = ["crates/vs-dsp", "crates/vs-engine", "src-tauri"]
 version = "0.1.0"
 edition = "2021"
 license = "LicenseRef-VoiceStudio-Proprietary"
-rust-version = "1.80"
+rust-version = "1.87"
 
 [workspace.dependencies]
 serde = { version = "1.0.229", features = ["derive"] }

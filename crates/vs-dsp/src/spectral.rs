@@ -313,9 +313,9 @@ impl SpectralVoice {
         }
         let l = self.lifter;
         let inv_n = 1.0 / n as f32;
-        for q in 0..n {
+        for (q, c) in self.cep_time.iter_mut().enumerate() {
             let keep = q < l || q > n - l;
-            self.cep_time[q] = if keep { self.cep_time[q] * inv_n } else { 0.0 };
+            *c = if keep { *c * inv_n } else { 0.0 };
         }
         if self
             .r2c

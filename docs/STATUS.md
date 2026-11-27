@@ -12,7 +12,7 @@ This file states precisely what has been verified, how, and what has **not** bee
 | App logic | 14 tests: persistence & recovery from corrupt files, presets, profiles, soundboard, import/export, backup, hotkey toggles, diagnostics. |
 | UI | 12 tests (translations complete in Arabic and English, hotkey conversion, formatting); TypeScript strict type-check, ESLint, Prettier; production build. |
 | Licenses | `npm run licenses` checks ~700 Rust/npm dependencies against an allow-list (no GPL/LGPL-only). |
-| Windows compile | `cargo check --target x86_64-pc-windows-msvc` for the audio engine (WASAPI backend) passes; the CI workflow builds and tests on `windows-latest` and produces the NSIS/MSI installers (see the GitHub Actions run of the branch). |
+| Windows build | On GitHub Actions `windows-latest` the full Rust test suite passes with the WASAPI backend, and the release app plus the **NSIS (`-setup.exe`) and MSI installers are built** and uploaded as artifacts (`voice-studio-windows-installers`, `voice-studio-windows-exe`). |
 
 ## Verified with real audio streams (Linux container, not Windows)
 
