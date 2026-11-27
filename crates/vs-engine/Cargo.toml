@@ -1,5 +1,6 @@
 [package]
 name = "vs-engine"
+description = "Voice Studio real-time audio engine: devices, streams, routing, soundboard"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -7,3 +8,15 @@ publish = false
 
 [dependencies]
 vs-dsp = { path = "../vs-dsp" }
+# Cross-platform audio I/O (WASAPI on Windows). Apache-2.0.
+cpal = "0.18.2"
+# Wait-free single-producer/single-consumer ring buffers for the real-time threads. MIT OR Apache-2.0.
+rtrb = "0.3.6"
+# Pure-Rust audio decoding for the soundboard (MP3, WAV, FLAC, OGG/Vorbis, AAC/M4A). MPL-2.0.
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "wav", "pcm", "adpcm", "flac", "ogg", "vorbis", "aac", "isomp4", "opt-simd"] }
+serde = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
