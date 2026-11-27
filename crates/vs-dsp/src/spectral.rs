@@ -93,7 +93,7 @@ impl SpectralVoice {
     /// `fft_size` must be a multiple of 4 (typical: 768 or 1024 at 48 kHz). All memory is allocated
     /// here; processing never allocates.
     pub fn new(sr: f32, fft_size: usize) -> Self {
-        assert!(fft_size >= 256 && fft_size % OVERLAP == 0);
+        assert!(fft_size >= 256 && fft_size.is_multiple_of(OVERLAP));
         let n = fft_size;
         let hop = n / OVERLAP;
         let half = n / 2 + 1;

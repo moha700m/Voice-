@@ -7,6 +7,12 @@
 //! * `configure`/`set_params`/`process` never allocate, lock or block;
 //! * every recursive filter flushes denormals and every stage boundary sanitises NaN/inf.
 
+// Tests favour readable step-by-step setup over struct-literal style.
+#![cfg_attr(
+    test,
+    allow(clippy::field_reassign_with_default, clippy::needless_range_loop)
+)]
+
 pub mod biquad;
 pub mod chain;
 pub mod denoise;

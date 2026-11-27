@@ -127,7 +127,7 @@ impl Toggle {
     }
 
     #[inline]
-    pub fn next(&mut self) -> f32 {
+    pub fn tick(&mut self) -> f32 {
         if self.on {
             self.mix = (self.mix + self.step).min(1.0);
         } else {
@@ -1044,13 +1044,13 @@ mod tests {
         assert!(t.set(true));
         let mut last = 0.0;
         for _ in 0..480 {
-            last = t.next();
+            last = t.tick();
         }
         assert_eq!(last, 1.0);
         assert!(!t.set(true));
         t.set(false);
         for _ in 0..480 {
-            t.next();
+            t.tick();
         }
         assert!(t.is_off());
     }

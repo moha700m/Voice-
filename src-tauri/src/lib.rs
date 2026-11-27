@@ -1,5 +1,11 @@
 //! Voice Studio desktop application (Tauri 2 backend).
 
+// Tests favour readable step-by-step setup over struct-literal style.
+#![cfg_attr(
+    test,
+    allow(clippy::field_reassign_with_default, clippy::needless_range_loop)
+)]
+
 mod background;
 mod commands;
 pub mod core;
@@ -29,7 +35,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, shortcut, event| hotkeys::handle(app, shortcut, event))
+                .with_handler(hotkeys::handle)
                 .build(),
         )
         .setup(|app| {

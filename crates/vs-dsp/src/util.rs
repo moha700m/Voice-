@@ -97,7 +97,7 @@ impl Smoothed {
     }
 
     #[inline]
-    pub fn next(&mut self) -> f32 {
+    pub fn tick(&mut self) -> f32 {
         let next = self.target + (self.current - self.target) * self.coeff;
         // With f32 the exponential approach can stall a few ULPs short of the target; snap when no
         // further progress is possible so `is_settled` is guaranteed to become true.
@@ -159,7 +159,7 @@ mod tests {
         let mut s = Smoothed::new(0.0, 5.0, 48_000.0);
         s.set_target(1.0);
         for _ in 0..4800 {
-            s.next();
+            s.tick();
         }
         assert!(s.is_settled());
         assert_eq!(s.current(), 1.0);

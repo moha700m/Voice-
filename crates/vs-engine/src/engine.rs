@@ -173,6 +173,8 @@ impl EngineError {
 }
 
 #[derive(Debug, Clone)]
+// Events are rare (state changes only), so the size of the status variant does not matter.
+#[allow(clippy::large_enum_variant)]
 pub enum EngineEvent {
     Status(EngineStatus),
     RecordingFinished { seconds: f32 },

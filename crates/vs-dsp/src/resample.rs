@@ -176,8 +176,8 @@ impl Resampler {
         for i in 0..TAPS {
             let k = row_a[i] + (row_b[i] - row_a[i]) * t;
             let idx = (start + i) * ch;
-            for c in 0..ch {
-                acc[c] += self.buf[idx + c] * k;
+            for (a, &s) in acc.iter_mut().zip(&self.buf[idx..idx + ch]) {
+                *a += s * k;
             }
         }
         out[..ch].copy_from_slice(&acc[..ch]);

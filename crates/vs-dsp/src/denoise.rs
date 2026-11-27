@@ -173,7 +173,7 @@ impl NoiseSuppressor {
             self.dry_pos = 0;
         }
 
-        let s = self.strength.next();
+        let s = self.strength.tick();
         let mut y = dry_delayed + (wet - dry_delayed) * s;
 
         let gate_target = if self.cfg.vad_gate && !self.voice {

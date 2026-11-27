@@ -366,7 +366,9 @@ impl DeEsser {
         };
         self.gr_db = target + (self.gr_db - target) * c;
         // Refresh the shelf every 16 samples (cheap, and fast enough for 1 ms attack).
-        if self.counter == 0 && !((self.gr_db - self.applied_db).abs() < 0.05) {
+        if self.counter == 0
+            && (self.applied_db.is_nan() || (self.gr_db - self.applied_db).abs() >= 0.05)
+        {
             self.shelf.set(crate::biquad::Coeffs::new(
                 FilterKind::HighShelf,
                 self.sr,

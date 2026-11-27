@@ -12,6 +12,12 @@
 //! The audio engine is independent from any UI: the desktop app talks to it through
 //! [`AudioEngine`], and it never sends audio through the UI layer.
 
+// Tests favour readable step-by-step setup over struct-literal style.
+#![cfg_attr(
+    test,
+    allow(clippy::field_reassign_with_default, clippy::needless_range_loop)
+)]
+
 pub mod devices;
 pub mod engine;
 pub mod mixer;

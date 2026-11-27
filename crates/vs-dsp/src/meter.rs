@@ -85,8 +85,9 @@ impl SpectrumAnalyzer {
         let take = samples.len().min(n);
         self.input.fill(0.0);
         let src = &samples[samples.len() - take..];
-        for i in 0..take {
-            self.input[n - take + i] = src[i] * self.window[n - take + i];
+        let dst = &mut self.input[n - take..];
+        for ((d, &s), &w) in dst.iter_mut().zip(src).zip(&self.window[n - take..]) {
+            *d = s * w;
         }
         if self.fft.process(&mut self.input, &mut self.output).is_err() {
             out.fill(0.0);

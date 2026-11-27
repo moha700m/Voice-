@@ -504,7 +504,7 @@ impl DspChain {
         if t.is_off() {
             return x;
         }
-        let m = t.next();
+        let m = t.tick();
         let y = f(x);
         x + (y - x) * m
     }
@@ -519,7 +519,7 @@ impl DspChain {
         if t.is_off() {
             return (l, r);
         }
-        let m = t.next();
+        let m = t.tick();
         let (a, b) = f(l, r);
         (l + (a - l) * m, r + (b - r) * m)
     }
@@ -559,7 +559,7 @@ impl DspChain {
         let (mut l, mut r) = if self.voice_t.is_off() {
             (x, x)
         } else {
-            let vm = self.voice_t.next();
+            let vm = self.voice_t.tick();
             let mut v = self.spectral.process(x);
             let ring = &mut self.ring;
             v = Self::serial(&mut self.ring_t, v, |s| ring.process(s));
@@ -594,14 +594,14 @@ impl DspChain {
             let dl = &mut self.delay;
             (a, b) = Self::serial2(&mut self.delay_t, a, b, |p, q| dl.process(p, q));
             if !self.reverb_t.is_off() {
-                let m = self.reverb_t.next();
+                let m = self.reverb_t.tick();
                 let (wl, wr) = self.reverb.process(0.5 * (a + b));
                 a += wl * m;
                 b += wr * m;
             }
             let st = &mut self.stereo;
             (a, b) = Self::serial2(&mut self.stereo_t, a, b, |p, q| st.process(p, q));
-            let g = self.out_gain.next();
+            let g = self.out_gain.tick();
             a *= g;
             b *= g;
             (x + (a - x) * vm, x + (b - x) * vm)
@@ -617,7 +617,6 @@ impl DspChain {
 mod tests {
     use super::*;
     use crate::presets::builtin_presets;
-    use crate::util::{lin_to_db, Rng};
     use std::f32::consts::PI;
 
     const SR: f32 = 48_000.0;

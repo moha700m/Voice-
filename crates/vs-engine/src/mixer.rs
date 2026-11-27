@@ -34,6 +34,8 @@ impl Recording {
 
 /// Messages sent to the audio thread (all variants are allocation-free to move and to drop on the
 /// audio thread, except the `Arc`/`Box` payloads which are always sent back for disposal).
+// Parameters travel by value on purpose: boxing them would mean freeing memory on the audio thread.
+#[allow(clippy::large_enum_variant)]
 pub enum RtCommand {
     SetParams(DspParams),
     PlaySound {
