@@ -31,6 +31,17 @@ mimicking VB-CABLE so detection is exercised too.
   automatically.
 - Soundboard clip mixing, before/after recording, scope data and clean stop were exercised.
 
+### The real desktop app
+
+The release build of the desktop app (`target/release/voice-studio`, Tauri + WebKitGTK on Linux) was
+launched on a virtual X display with the same PulseAudio virtual cable. With settings pre-selecting
+the test microphone, *CABLE Input* and the headphones sink, it auto-started processing; the Studio page
+showed live meters, waveform, VAD and latency/CPU from the real engine, the Deep voice was applied,
+and recording the cable's *output* side (what Discord would capture) gave the processed voice at
+−29 dBFS RMS. Clicking *Strong* in the UI changed the engine and was persisted to `settings.json`.
+The ALSA→PulseAudio bridge raised two transient I/O errors at start-up; the engine recovered by itself
+and the UI showed the *device lost / reconnected* notifications (`docs/screenshots/`).
+
 Speech used for these tests was synthesized (espeak-ng + a glottal-pulse/formant model), not a human
 voice recorded through a real microphone.
 

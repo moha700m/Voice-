@@ -12,6 +12,11 @@ Works with Discord, OBS, Zoom, Teams and games through a virtual microphone (VB-
 
 </div>
 
+<p align="center">
+  <img src="docs/screenshots/studio-ar.png" width="49%" alt="Studio (Arabic, real app)" />
+  <img src="docs/screenshots/studio-en-preview.png" width="49%" alt="Studio (English)" />
+</p>
+
 ---
 
 ## العربية — نظرة سريعة
