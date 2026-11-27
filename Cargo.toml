@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = ["crates/vs-dsp", "crates/vs-engine"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-VoiceStudio-Proprietary"
+rust-version = "1.80"
+
+[workspace.dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+log = "0.4.35"
+thiserror = "2.0.21"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+# DSP code must stay fast even in debug builds so `tauri dev` is usable.
+[profile.dev.package.vs-dsp]
+opt-level = 3
+[profile.dev.package.nnnoiseless]
+opt-level = 3
+[profile.dev.package.rustfft]
+opt-level = 3
+[profile.dev.package.realfft]
+opt-level = 3
+[profile.dev.package.symphonia-bundle-mp3]
+opt-level = 3

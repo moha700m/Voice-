@@ -1,0 +1,17 @@
+[package]
+name = "vs-dsp"
+description = "Real-time voice DSP: noise suppression, dynamics, pitch/formant shifting and effects"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# Pure-Rust port of Xiph's RNNoise (BSD-3-Clause). No C toolchain required.
+nnnoiseless = { version = "0.5.2", default-features = false }
+# Real-valued FFT built on rustfft (MIT / MIT OR Apache-2.0).
+realfft = "3.5.1"
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
