@@ -185,11 +185,14 @@ pub fn detect_virtual_cable(inputs: &[DeviceInfo], outputs: &[DeviceInfo]) -> Vi
     let playback = playback.first().cloned().cloned();
     let recording = playback.as_ref().and_then(|p| {
         let fam = cable_family(&p.name);
-        inputs
+        let mut candidates: Vec<&DeviceInfo> = inputs
             .iter()
             .filter(is_vb)
-            .find(|i| cable_family(&i.name) == fam)
-            .cloned()
+            .filter(|i| cable_family(&i.name) == fam && i.name != p.name)
+            .collect();
+        // Prefer the recording endpoint ("... Output ...").
+        candidates.sort_by_key(|d| !d.name.to_lowercase().contains("output"));
+        candidates.first().cloned().cloned()
     });
     VirtualCableStatus {
         installed: playback.is_some(),
@@ -337,6 +340,18 @@ mod tests {
             s.recording_device.unwrap().name,
             "CABLE Output (VB-Audio Virtual Cable)"
         );
+    }
+
+    #[test]
+    fn hosts_listing_pcms_in_both_directions_still_pair_correctly() {
+        // ALSA lists the same PCM names as inputs and outputs.
+        let both = vec![
+            dev("CABLE Input (VB-Audio Virtual Cable)"),
+            dev("CABLE Output (VB-Audio Virtual Cable)"),
+        ];
+        let s = detect_virtual_cable(&both, &both);
+        assert_eq!(s.playback_device.unwrap().name, "CABLE Input (VB-Audio Virtual Cable)");
+        assert_eq!(s.recording_device.unwrap().name, "CABLE Output (VB-Audio Virtual Cable)");
     }
 
     #[test]

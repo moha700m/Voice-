@@ -352,12 +352,9 @@ impl SpectralVoice {
         self.peaks.clear();
         for k in 1..half - 1 {
             let m = self.mag[k];
-            if m > thr
-                && m >= self.mag[k - 1]
-                && m > self.mag[k + 1]
-                && (k < 2 || m >= self.mag[k - 2])
-                && (k + 2 >= half || m > self.mag[k + 2])
-            {
+            // ±1-bin local maxima: low voices (≈100 Hz) have harmonics only ~2 bins apart at
+            // 1024 points, so a wider neighbourhood would miss most of them.
+            if m > thr && m >= self.mag[k - 1] && m > self.mag[k + 1] {
                 self.peaks.push(k);
             }
         }
@@ -679,3 +676,4 @@ mod tests {
         assert_eq!(sv.latency(), 0);
     }
 }
+
