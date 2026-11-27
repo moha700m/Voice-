@@ -96,7 +96,8 @@ pub fn validate(plan: &RoutingPlan) -> Vec<RoutingIssue> {
             push(
                 Severity::Warning,
                 "monitor_on_speakers",
-                "Monitoring through speakers can cause echo or howling feedback. Use headphones.".into(),
+                "Monitoring through speakers can cause echo or howling feedback. Use headphones."
+                    .into(),
             );
         }
     }
@@ -120,7 +121,9 @@ mod tests {
         };
         let issues = validate(&plan);
         assert!(has_errors(&issues));
-        assert!(issues.iter().any(|i| i.code == "loop_input_is_virtual_output"));
+        assert!(issues
+            .iter()
+            .any(|i| i.code == "loop_input_is_virtual_output"));
     }
 
     #[test]

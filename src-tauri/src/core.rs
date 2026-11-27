@@ -252,9 +252,12 @@ impl Core {
         c.output_volume.store(a.output_volume);
         c.monitor_volume.store(a.monitor_volume);
         c.soundboard_volume.store(a.soundboard_volume);
-        c.monitor_enabled.store(a.monitor_enabled, Ordering::Relaxed);
-        c.hear_soundboard.store(a.hear_soundboard, Ordering::Relaxed);
-        c.input_channel.store(a.input_channel.to_u8(), Ordering::Relaxed);
+        c.monitor_enabled
+            .store(a.monitor_enabled, Ordering::Relaxed);
+        c.hear_soundboard
+            .store(a.hear_soundboard, Ordering::Relaxed);
+        c.input_channel
+            .store(a.input_channel.to_u8(), Ordering::Relaxed);
         c.feedback_protection
             .store(a.feedback_protection, Ordering::Relaxed);
         c.muted.store(d.settings.muted, Ordering::Relaxed);
@@ -603,7 +606,8 @@ impl Core {
         }
         let path = self.paths.sounds_dir.join(&entry.file);
         let data = Arc::new(
-            decode_file(&path).map_err(|e| ApiError::new("decode", format!("{}: {e}", entry.name)))?,
+            decode_file(&path)
+                .map_err(|e| ApiError::new("decode", format!("{}: {e}", entry.name)))?,
         );
         self.sounds
             .lock()
@@ -655,10 +659,7 @@ impl Core {
                 errors.push(ApiError::new("io", format!("{name}: {e}")));
                 continue;
             }
-            self.sounds
-                .lock()
-                .unwrap()
-                .insert(entry.id.clone(), data);
+            self.sounds.lock().unwrap().insert(entry.id.clone(), data);
             self.keys
                 .lock()
                 .unwrap()
@@ -1045,11 +1046,9 @@ impl Core {
         let devices = list_devices();
         let d = self.snapshot();
         let a = &d.settings.audio;
-        let resolve = |r: &Option<vs_engine::DeviceRef>, list: &[vs_engine::DeviceInfo]| {
-            match r {
-                Some(r) => Some(r.name.clone()),
-                None => list.iter().find(|x| x.is_default).map(|x| x.name.clone()),
-            }
+        let resolve = |r: &Option<vs_engine::DeviceRef>, list: &[vs_engine::DeviceInfo]| match r {
+            Some(r) => Some(r.name.clone()),
+            None => list.iter().find(|x| x.is_default).map(|x| x.name.clone()),
         };
         let input = resolve(&a.input, &devices.inputs);
         let monitor = resolve(&a.monitor_output, &devices.outputs);
@@ -1174,9 +1173,17 @@ mod tests {
         let mut voice = v.settings;
         voice.reverb.enabled = true;
         let p = c
-            .save_user_preset("My Robot".into(), "bot".into(), Some("builtin:robot".into()), voice)
+            .save_user_preset(
+                "My Robot".into(),
+                "bot".into(),
+                Some("builtin:robot".into()),
+                voice,
+            )
             .unwrap();
-        assert_eq!(c.lock().settings.voice.active_preset, format!("user:{}", p.id));
+        assert_eq!(
+            c.lock().settings.voice.active_preset,
+            format!("user:{}", p.id)
+        );
         let mut p2 = p.clone();
         p2.name = "Renamed".into();
         c.update_user_preset(p2).unwrap();
@@ -1197,7 +1204,11 @@ mod tests {
         assert_eq!(v.active_preset, "builtin:gaming");
         let v = c.cycle_preset(1).unwrap();
         assert_eq!(v.active_preset, "builtin:natural");
-        assert!(events.lock().unwrap().iter().any(|e| e == "settings-changed"));
+        assert!(events
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|e| e == "settings-changed"));
     }
 
     #[test]
@@ -1208,7 +1219,11 @@ mod tests {
         assert!(!c.toggle_mute());
         c.set_noise_mode(NoiseMode::Strong);
         assert_eq!(c.toggle_noise(), NoiseMode::Off);
-        assert_eq!(c.toggle_noise(), NoiseMode::Strong, "restores previous mode");
+        assert_eq!(
+            c.toggle_noise(),
+            NoiseMode::Strong,
+            "restores previous mode"
+        );
         assert!(!c.toggle_voice());
         assert!(c.toggle_voice());
         c.set_ptt_pressed(true);
@@ -1251,7 +1266,10 @@ mod tests {
         assert!(c.paths.sounds_dir.join(&s.file).exists());
         let restored = c.load_soundboard_profile(&prof.id).unwrap();
         assert_eq!(restored.sounds.len(), 1);
-        assert_eq!(c.sound_id_for_key(sound_key(&s.id)).as_deref(), Some(s.id.as_str()));
+        assert_eq!(
+            c.sound_id_for_key(sound_key(&s.id)).as_deref(),
+            Some(s.id.as_str())
+        );
     }
 
     #[test]
@@ -1259,7 +1277,9 @@ mod tests {
         let (c, _) = core("profiles");
         c.apply_preset("builtin:demon").unwrap();
         c.set_noise_mode(NoiseMode::Strong);
-        let p = c.save_profile("Horror game".into(), "skull".into()).unwrap();
+        let p = c
+            .save_profile("Horror game".into(), "skull".into())
+            .unwrap();
         c.apply_preset("builtin:natural").unwrap();
         c.set_noise_mode(NoiseMode::Low);
         let s = c.apply_profile(&p.id).unwrap();
@@ -1343,5 +1363,27 @@ mod tests {
         assert_eq!(sound_key("abc"), sound_key("abc"));
         assert_ne!(sound_key("abc"), sound_key("abd"));
         assert_ne!(sound_key(""), 0);
+    }
+}
+
+#[cfg(test)]
+mod fixture {
+    /// Writes the default bootstrap payload used by the browser-preview UI (`src/lib/fixtures`).
+    /// `VS_FIXTURE=path cargo test -p voice-studio dump_bootstrap_fixture -- --ignored`
+    #[test]
+    #[ignore]
+    fn dump_bootstrap_fixture() {
+        let Ok(path) = std::env::var("VS_FIXTURE") else {
+            return;
+        };
+        let base = std::env::temp_dir().join(format!("vs-fixture-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let paths = super::Paths::new(base.join("c"), base.join("d")).unwrap();
+        let core = super::Core::new(paths, std::sync::Arc::new(|_, _| {}));
+        let mut b = serde_json::to_value(core.bootstrap()).unwrap();
+        b["devices"] = serde_json::json!({ "host": "Preview", "inputs": [], "outputs": [],
+            "virtualCable": { "installed": false, "playbackDevice": null, "recordingDevice": null } });
+        b["app"] = serde_json::json!({ "version": env!("CARGO_PKG_VERSION"), "configDir": "", "dataDir": "", "os": "browser" });
+        std::fs::write(path, serde_json::to_string(&b).unwrap()).unwrap();
     }
 }

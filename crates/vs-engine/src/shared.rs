@@ -26,10 +26,12 @@ impl AtomicF32 {
     pub fn store_max(&self, v: f32) {
         let mut cur = self.0.load(Ordering::Relaxed);
         while v > f32::from_bits(cur) {
-            match self
-                .0
-                .compare_exchange_weak(cur, v.to_bits(), Ordering::Relaxed, Ordering::Relaxed)
-            {
+            match self.0.compare_exchange_weak(
+                cur,
+                v.to_bits(),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            ) {
                 Ok(_) => break,
                 Err(x) => cur = x,
             }
@@ -103,7 +105,8 @@ impl Controls {
     #[inline]
     pub fn mic_open(&self) -> bool {
         !self.muted.load(Ordering::Relaxed)
-            && (!self.ptt_enabled.load(Ordering::Relaxed) || self.ptt_pressed.load(Ordering::Relaxed))
+            && (!self.ptt_enabled.load(Ordering::Relaxed)
+                || self.ptt_pressed.load(Ordering::Relaxed))
     }
 }
 

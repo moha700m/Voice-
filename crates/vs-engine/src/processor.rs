@@ -128,7 +128,10 @@ impl Processor {
             smr: [0.0; BLOCK],
             master,
             // Start ramps at the current control values so nothing fades in at stream start.
-            in_gain: Ramp::new(db_to_lin(controls.input_gain_db.load().clamp(-24.0, 24.0)), 20.0),
+            in_gain: Ramp::new(
+                db_to_lin(controls.input_gain_db.load().clamp(-24.0, 24.0)),
+                20.0,
+            ),
             mic_gain: Ramp::new(0.0, 6.0),
             mon_mic: Ramp::new(0.0, 10.0),
             sb_gain: Ramp::new(controls.soundboard_volume.load().clamp(0.0, 2.0), 20.0),
@@ -154,7 +157,11 @@ impl Processor {
     pub fn latency_frames(&self) -> usize {
         self.chain.latency()
             + self.master.latency()
-            + self.resampler.as_ref().map(|_| Resampler::latency_frames()).unwrap_or(0)
+            + self
+                .resampler
+                .as_ref()
+                .map(|_| Resampler::latency_frames())
+                .unwrap_or(0)
     }
 
     fn retire(returns: &mut Producer<RtReturn>, item: RtReturn) {
@@ -201,9 +208,9 @@ impl Processor {
     /// Feed one input sample at the device rate.
     #[inline]
     pub fn push(&mut self, x: f32) {
-        let g = self
-            .in_gain
-            .next(db_to_lin(self.controls.input_gain_db.load().clamp(-24.0, 24.0)));
+        let g = self.in_gain.next(db_to_lin(
+            self.controls.input_gain_db.load().clamp(-24.0, 24.0),
+        ));
         let x = x * g;
         match self.resampler.as_mut() {
             None => self.push48(x),
@@ -243,10 +250,12 @@ impl Processor {
         let s = &self.stats;
         s.input_callbacks.fetch_add(1, Ordering::Relaxed);
         self.burst_max = self.burst_max.max(self.produced);
-        s.input_burst_frames.store(self.produced.max(1), Ordering::Relaxed);
+        s.input_burst_frames
+            .store(self.produced.max(1), Ordering::Relaxed);
         if self.in_n > 0 {
             s.input_peak.store_max(self.in_peak);
-            s.input_rms.store((self.in_sq / self.in_n as f64).sqrt() as f32);
+            s.input_rms
+                .store((self.in_sq / self.in_n as f64).sqrt() as f32);
             s.output_peak.store_max(self.out_peak);
             s.output_rms
                 .store((self.out_sq / self.out_n.max(1) as f64).sqrt() as f32);
@@ -522,15 +531,26 @@ mod tests {
         // Soundboard still plays while muted (so others hear the effect).
         r.controls.muted.store(true, Ordering::Relaxed);
         r.controls.soundboard_volume.store(1.0);
-        let clip = Arc::new(SoundData { samples: vec![0.25; 48_000 * 2] });
+        let clip = Arc::new(SoundData {
+            samples: vec![0.25; 48_000 * 2],
+        });
         r.cmd
-            .push(RtCommand::PlaySound { key: 9, data: clip, gain: 1.0, to_monitor: true })
+            .push(RtCommand::PlaySound {
+                key: 9,
+                data: clip,
+                gain: 1.0,
+                to_monitor: true,
+            })
             .ok()
             .unwrap();
         feed(&mut r, 48_000, 0.2, 0.0, 480);
         let v = drain(&mut r.virt);
         assert!((peak(&v[4_800..]) - 0.25).abs() < 0.01);
-        assert!(r.stats.playing.iter().any(|p| p.load(Ordering::Relaxed) == 9));
+        assert!(r
+            .stats
+            .playing
+            .iter()
+            .any(|p| p.load(Ordering::Relaxed) == 9));
     }
 
     #[test]
@@ -538,14 +558,24 @@ mod tests {
         let mut r = rig(48_000, clean_params());
         r.controls.soundboard_volume.store(0.5);
         r.controls.hear_soundboard.store(false, Ordering::Relaxed);
-        let clip = Arc::new(SoundData { samples: vec![0.4; 24_000 * 2] });
+        let clip = Arc::new(SoundData {
+            samples: vec![0.4; 24_000 * 2],
+        });
         r.cmd
-            .push(RtCommand::PlaySound { key: 1, data: clip, gain: 1.0, to_monitor: true })
+            .push(RtCommand::PlaySound {
+                key: 1,
+                data: clip,
+                gain: 1.0,
+                to_monitor: true,
+            })
             .ok()
             .unwrap();
         feed(&mut r, 48_000, 0.2, 0.0, 480);
         assert!((peak(&drain(&mut r.virt)[9_600..]) - 0.2).abs() < 0.01);
-        assert!(peak(&drain(&mut r.mon)[9_600..]) < 1e-3, "hear-soundboard off");
+        assert!(
+            peak(&drain(&mut r.mon)[9_600..]) < 1e-3,
+            "hear-soundboard off"
+        );
         // Clip finishes and is handed back for disposal off the audio thread.
         feed(&mut r, 48_000, 0.5, 0.0, 480);
         assert!(matches!(r.ret.pop(), Ok(RtReturn::Sound(_))));

@@ -210,7 +210,12 @@ mod tests {
         std::fs::write(&path, wav_bytes(&inter, 2, 48_000)).unwrap();
         let clip = decode_file(&path).unwrap();
         assert_eq!(clip.frames(), frames);
-        assert!(clip.samples.iter().skip(1).step_by(2).all(|v| v.abs() < 1e-4));
+        assert!(clip
+            .samples
+            .iter()
+            .skip(1)
+            .step_by(2)
+            .all(|v| v.abs() < 1e-4));
     }
 
     #[test]

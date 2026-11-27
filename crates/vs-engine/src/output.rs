@@ -29,7 +29,13 @@ pub struct OutputPump {
 
 impl OutputPump {
     /// `margin_frames`: safety buffer (48 kHz frames) on top of the callback sizes.
-    pub fn new(rx: Consumer<f32>, device_rate: u32, margin_frames: f32, stats: Arc<Stats>, bus: Bus) -> Self {
+    pub fn new(
+        rx: Consumer<f32>,
+        device_rate: u32,
+        margin_frames: f32,
+        stats: Arc<Stats>,
+        bus: Bus,
+    ) -> Self {
         Self {
             rx,
             resampler: Resampler::new(SAMPLE_RATE, device_rate, 2, 8_192),
@@ -154,7 +160,9 @@ mod tests {
                     let _ = tx.push(v);
                     let _ = tx.push(v);
                 }
-                stats.input_burst_frames.store(in_block as u32, Ordering::Relaxed);
+                stats
+                    .input_burst_frames
+                    .store(in_block as u32, Ordering::Relaxed);
                 t_in += in_block as f64 / in_rate;
             } else {
                 pump.fill(out_block, |_, _, _| {});
@@ -197,7 +205,10 @@ mod tests {
         }
         let mut out = vec![9.0f32; 64];
         pump.fill(64, |i, l, _| out[i] = l);
-        assert!(out.iter().all(|&v| v == 0.0), "must not start before target fill");
+        assert!(
+            out.iter().all(|&v| v == 0.0),
+            "must not start before target fill"
+        );
         for _ in 0..1_000 {
             tx.push(1.0).unwrap();
             tx.push(1.0).unwrap();

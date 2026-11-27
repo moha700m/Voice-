@@ -12,7 +12,10 @@ fn main() {
     let input: Vec<f32> = speech.iter().zip(&noise).map(|(a, b)| a + b).collect();
     let mut l = vec![0.0; 480];
     let mut r = vec![0.0; 480];
-    println!("{:<14} {:>10} {:>12} {:>10}", "preset", "x realtime", "CPU % core", "latency");
+    println!(
+        "{:<14} {:>10} {:>12} {:>10}",
+        "preset", "x realtime", "CPU % core", "latency"
+    );
     for p in presets::builtin_presets() {
         let mut params = DspParams {
             voice: p.voice,

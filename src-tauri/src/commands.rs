@@ -145,7 +145,11 @@ pub async fn delete_user_preset(app: AppHandle, state: S<'_>, id: String) -> Api
 }
 
 #[tauri::command]
-pub async fn export_presets(state: S<'_>, path: PathBuf, ids: Option<Vec<String>>) -> ApiResult<usize> {
+pub async fn export_presets(
+    state: S<'_>,
+    path: PathBuf,
+    ids: Option<Vec<String>>,
+) -> ApiResult<usize> {
     state.core.export_presets(&path, ids)
 }
 
@@ -169,7 +173,11 @@ pub async fn import_sounds(
 }
 
 #[tauri::command]
-pub async fn update_sound(app: AppHandle, state: S<'_>, sound: SoundEntry) -> ApiResult<SoundEntry> {
+pub async fn update_sound(
+    app: AppHandle,
+    state: S<'_>,
+    sound: SoundEntry,
+) -> ApiResult<SoundEntry> {
     let s = state.core.update_sound(sound)?;
     hotkeys::register_all(&app);
     Ok(s)

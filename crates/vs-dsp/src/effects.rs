@@ -239,7 +239,10 @@ impl Reverb {
                 .iter()
                 .map(|&t| Comb::new(len(t + STEREO_SPREAD)))
                 .collect(),
-            ap_l: ALLPASS_TUNING.iter().map(|&t| AllPass::new(len(t))).collect(),
+            ap_l: ALLPASS_TUNING
+                .iter()
+                .map(|&t| AllPass::new(len(t)))
+                .collect(),
             ap_r: ALLPASS_TUNING
                 .iter()
                 .map(|&t| AllPass::new(len(t + STEREO_SPREAD)))
@@ -601,8 +604,16 @@ impl Phaser {
             self.coef_r = Self::allpass_coef(fr, self.sr);
         }
         self.counter = (self.counter + 1) & 7;
-        let yl = Self::run(&mut self.state_l, self.coef_l, l + self.fb_l * self.feedback);
-        let yr = Self::run(&mut self.state_r, self.coef_r, r + self.fb_r * self.feedback);
+        let yl = Self::run(
+            &mut self.state_l,
+            self.coef_l,
+            l + self.fb_l * self.feedback,
+        );
+        let yr = Self::run(
+            &mut self.state_r,
+            self.coef_r,
+            r + self.fb_r * self.feedback,
+        );
         self.fb_l = yl;
         self.fb_r = yr;
         let dry = 1.0 - 0.5 * self.mix;
@@ -657,7 +668,13 @@ impl Distortion {
         self.mix = mix.clamp(0.0, 1.0);
         // Remove rumble before the shaper so lows don't turn into mush.
         self.pre = Biquad::design(FilterKind::HighPass, self.sr, 90.0, 0.707, 0.0);
-        self.tone = Biquad::design(FilterKind::LowPass, self.sr, tone_hz.clamp(500.0, 16_000.0), 0.707, 0.0);
+        self.tone = Biquad::design(
+            FilterKind::LowPass,
+            self.sr,
+            tone_hz.clamp(500.0, 16_000.0),
+            0.707,
+            0.0,
+        );
     }
 
     #[inline]
@@ -823,7 +840,8 @@ impl BandFilter {
         for f in self.lp.iter_mut() {
             f.set(Coeffs::new(FilterKind::LowPass, sr, lp, 0.707, 0.0));
         }
-        self.peak.set(Coeffs::new(FilterKind::Peak, sr, pk, pq, pdb));
+        self.peak
+            .set(Coeffs::new(FilterKind::Peak, sr, pk, pq, pdb));
         self.drive = db_to_lin(drive);
         // Band-limiting removes a lot of energy; compensate so the effect isn't quieter.
         self.out_gain = db_to_lin(out + 4.0) / self.drive.sqrt();
@@ -921,11 +939,16 @@ mod tests {
         e.configure(250.0, 0.5, 1.0, 20_000.0);
         e.clear();
         let n = (SR * 0.8) as usize;
-        let out: Vec<f32> = (0..n).map(|i| e.process(if i == 0 { 1.0 } else { 0.0 })).collect();
+        let out: Vec<f32> = (0..n)
+            .map(|i| e.process(if i == 0 { 1.0 } else { 0.0 }))
+            .collect();
         let d = (0.25 * SR) as usize;
         assert!((out[d] - 1.0).abs() < 0.05, "first echo {}", out[d]);
         // Second repeat attenuated by the feedback.
-        let second = out[2 * d - 3..2 * d + 3].iter().cloned().fold(0.0f32, f32::max);
+        let second = out[2 * d - 3..2 * d + 3]
+            .iter()
+            .cloned()
+            .fold(0.0f32, f32::max);
         assert!((second - 0.5).abs() < 0.08, "second echo {second}");
     }
 

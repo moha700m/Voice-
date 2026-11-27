@@ -31,12 +31,19 @@ impl log::Log for FileLogger {
             eprint!("{line}");
         }
         if let Ok(mut guard) = self.file.lock() {
-            if fs::metadata(&self.path).map(|m| m.len() > 1 << 20).unwrap_or(false) {
+            if fs::metadata(&self.path)
+                .map(|m| m.len() > 1 << 20)
+                .unwrap_or(false)
+            {
                 *guard = None;
                 let _ = fs::rename(&self.path, self.path.with_extension("log.old"));
             }
             if guard.is_none() {
-                *guard = OpenOptions::new().create(true).append(true).open(&self.path).ok();
+                *guard = OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&self.path)
+                    .ok();
             }
             if let Some(f) = guard.as_mut() {
                 let _ = f.write_all(line.as_bytes());

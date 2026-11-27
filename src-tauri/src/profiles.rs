@@ -7,7 +7,9 @@ fn voice(preset: &str) -> VoiceState {
     VoiceState {
         active_preset: format!("builtin:{preset}"),
         enabled: true,
-        settings: presets::builtin(preset).map(|p| p.voice).unwrap_or_default(),
+        settings: presets::builtin(preset)
+            .map(|p| p.voice)
+            .unwrap_or_default(),
     }
 }
 

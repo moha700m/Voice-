@@ -70,7 +70,11 @@ pub fn keyboard(n: usize, peak: f32, seed: u32) -> Vec<f32> {
 
 /// Voiced speech-like signal: glottal pulses through vowel formants with syllable envelope.
 pub fn speech(n: usize, f0: f32, peak: f32) -> Vec<f32> {
-    let vowels = [(700.0, 1_220.0, 2_600.0), (300.0, 2_300.0, 3_000.0), (500.0, 900.0, 2_400.0)];
+    let vowels = [
+        (700.0, 1_220.0, 2_600.0),
+        (300.0, 2_300.0, 3_000.0),
+        (500.0, 900.0, 2_400.0),
+    ];
     let mut out = Vec::with_capacity(n);
     let mut phase = 0.0f32;
     let mut filters: Vec<[Biquad; 3]> = vowels
@@ -104,7 +108,9 @@ pub fn speech(n: usize, f0: f32, peak: f32) -> Vec<f32> {
 }
 
 fn normalize(x: Vec<f32>, rms_db: f32) -> Vec<f32> {
-    let rms = (x.iter().map(|v| v * v).sum::<f32>() / x.len().max(1) as f32).sqrt().max(1e-12);
+    let rms = (x.iter().map(|v| v * v).sum::<f32>() / x.len().max(1) as f32)
+        .sqrt()
+        .max(1e-12);
     let g = 10f32.powf(rms_db / 20.0) / rms;
     x.into_iter().map(|v| v * g).collect()
 }

@@ -205,7 +205,10 @@ pub fn detect_virtual_cable(inputs: &[DeviceInfo], outputs: &[DeviceInfo]) -> Vi
 pub fn list_devices() -> DeviceList {
     let host = cpal::default_host();
     let host_name = format!("{:?}", host.id());
-    let default_in = host.default_input_device().and_then(|d| d.id().ok()).map(|i| i.to_string());
+    let default_in = host
+        .default_input_device()
+        .and_then(|d| d.id().ok())
+        .map(|i| i.to_string());
     let default_out = host
         .default_output_device()
         .and_then(|d| d.id().ok())
@@ -216,7 +219,10 @@ pub fn list_devices() -> DeviceList {
         .unwrap_or_default();
     let outputs: Vec<DeviceInfo> = host
         .output_devices()
-        .map(|it| it.filter_map(|d| describe(&d, false, &default_out)).collect())
+        .map(|it| {
+            it.filter_map(|d| describe(&d, false, &default_out))
+                .collect()
+        })
         .unwrap_or_default();
     let virtual_cable = detect_virtual_cable(&inputs, &outputs);
     DeviceList {
@@ -290,7 +296,10 @@ mod tests {
             classify_virtual("VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)"),
             Some(VirtualKind::VoiceMeeter)
         );
-        assert_eq!(classify_virtual("Line 1 (Virtual Audio Cable)"), Some(VirtualKind::Other));
+        assert_eq!(
+            classify_virtual("Line 1 (Virtual Audio Cable)"),
+            Some(VirtualKind::Other)
+        );
         for n in [
             "Microphone (Realtek(R) Audio)",
             "Speakers (Realtek(R) Audio)",
@@ -350,8 +359,14 @@ mod tests {
             dev("CABLE Output (VB-Audio Virtual Cable)"),
         ];
         let s = detect_virtual_cable(&both, &both);
-        assert_eq!(s.playback_device.unwrap().name, "CABLE Input (VB-Audio Virtual Cable)");
-        assert_eq!(s.recording_device.unwrap().name, "CABLE Output (VB-Audio Virtual Cable)");
+        assert_eq!(
+            s.playback_device.unwrap().name,
+            "CABLE Input (VB-Audio Virtual Cable)"
+        );
+        assert_eq!(
+            s.recording_device.unwrap().name,
+            "CABLE Output (VB-Audio Virtual Cable)"
+        );
     }
 
     #[test]

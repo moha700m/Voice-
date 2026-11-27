@@ -21,7 +21,9 @@ pub mod routing;
 pub mod shared;
 pub mod sound;
 
-pub use devices::{list_devices, DeviceInfo, DeviceList, DeviceRef, VirtualCableStatus, VirtualKind};
+pub use devices::{
+    list_devices, DeviceInfo, DeviceList, DeviceRef, VirtualCableStatus, VirtualKind,
+};
 pub use engine::{
     AudioEngine, EngineConfig, EngineError, EngineEvent, EngineState, EngineStatus,
     PerformanceProfile, StreamInfo,

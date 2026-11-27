@@ -214,9 +214,12 @@ mod tests {
     }
 
     fn run(m: &mut Mixer, n: usize, stats: &Stats) -> (Vec<f32>, Vec<f32>, Vec<Arc<SoundData>>) {
-        let (mut vl, mut vr, mut ml, mut mr) = (vec![0.0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+        let (mut vl, mut vr, mut ml, mut mr) =
+            (vec![0.0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]);
         let mut retired = Vec::new();
-        m.mix((&mut vl, &mut vr), (&mut ml, &mut mr), stats, |d| retired.push(d));
+        m.mix((&mut vl, &mut vr), (&mut ml, &mut mr), stats, |d| {
+            retired.push(d)
+        });
         (vl, ml, retired)
     }
 
@@ -228,7 +231,10 @@ mod tests {
         m.play(2, clip(0.5, 1000), 0.5, false);
         let (virt, mon, retired) = run(&mut m, 100, &stats);
         assert!((virt[10] - 0.5).abs() < 1e-6, "virtual bus gets both clips");
-        assert!((mon[10] - 0.25).abs() < 1e-6, "monitor gets only the monitored clip");
+        assert!(
+            (mon[10] - 0.25).abs() < 1e-6,
+            "monitor gets only the monitored clip"
+        );
         assert!(retired.is_empty());
         assert_eq!(m.active_voices(), 2);
     }
@@ -266,7 +272,9 @@ mod tests {
         for k in 0..MAX_VOICES as u64 - 1 {
             assert!(m.play(k, clip(0.1, 10_000), 1.0, true).is_none());
         }
-        let displaced = m.play(999, clip(0.2, 10), 1.0, true).expect("oldest voice stolen");
+        let displaced = m
+            .play(999, clip(0.2, 10), 1.0, true)
+            .expect("oldest voice stolen");
         assert!(Arc::ptr_eq(&displaced, &first));
     }
 

@@ -35,8 +35,14 @@ fn main() {
         if vc.installed {
             format!(
                 "installed — send to '{}', other apps record from '{}'",
-                vc.playback_device.as_ref().map(|d| d.name.as_str()).unwrap_or("?"),
-                vc.recording_device.as_ref().map(|d| d.name.as_str()).unwrap_or("?")
+                vc.playback_device
+                    .as_ref()
+                    .map(|d| d.name.as_str())
+                    .unwrap_or("?"),
+                vc.recording_device
+                    .as_ref()
+                    .map(|d| d.name.as_str())
+                    .unwrap_or("?")
             )
         } else {
             "not installed (https://vb-audio.com/Cable/)".into()

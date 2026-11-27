@@ -193,7 +193,10 @@ pub struct EngineShared {
 }
 
 enum Ctl {
-    Start(EngineConfig, mpsc::Sender<Result<EngineStatus, EngineError>>),
+    Start(
+        EngineConfig,
+        mpsc::Sender<Result<EngineStatus, EngineError>>,
+    ),
     Stop(mpsc::Sender<EngineStatus>),
     Params(Box<DspParams>),
     Play {
@@ -255,7 +258,11 @@ impl AudioEngine {
     }
 
     pub fn status(&self) -> EngineStatus {
-        self.shared.status.lock().map(|s| s.clone()).unwrap_or_default()
+        self.shared
+            .status
+            .lock()
+            .map(|s| s.clone())
+            .unwrap_or_default()
     }
 
     pub fn is_running(&self) -> bool {
@@ -497,7 +504,12 @@ fn chosen_config(
     ))
 }
 
-fn stream_info(device: &cpal::Device, cfg: &StreamConfig, fmt: SampleFormat, actual: Option<u32>) -> StreamInfo {
+fn stream_info(
+    device: &cpal::Device,
+    cfg: &StreamConfig,
+    fmt: SampleFormat,
+    actual: Option<u32>,
+) -> StreamInfo {
     StreamInfo {
         device_name: device_name(device),
         device_id: device.id().map(|i| i.to_string()).unwrap_or_default(),
@@ -543,7 +555,8 @@ where
                         1 => frame[0].to_sample::<f32>(),
                         2 => frame[1].to_sample::<f32>(),
                         _ => {
-                            frame.iter().map(|s| s.to_sample::<f32>()).sum::<f32>() / channels as f32
+                            frame.iter().map(|s| s.to_sample::<f32>()).sum::<f32>()
+                                / channels as f32
                         }
                     }
                 };
@@ -621,7 +634,10 @@ macro_rules! dispatch_format {
 }
 
 /// Try with the requested buffer size first, then with the device default.
-fn open_with_fallback<F>(mut cfg: StreamConfig, mut open: F) -> Result<(cpal::Stream, StreamConfig), cpal::Error>
+fn open_with_fallback<F>(
+    mut cfg: StreamConfig,
+    mut open: F,
+) -> Result<(cpal::Stream, StreamConfig), cpal::Error>
 where
     F: FnMut(&StreamConfig) -> Result<cpal::Stream, cpal::Error>,
 {
@@ -739,7 +755,8 @@ impl ControlThread {
                 reply,
             } => {
                 self.preview = None;
-                let device = device.or_else(|| self.running.as_ref().and_then(|r| r.monitor_device.clone()));
+                let device =
+                    device.or_else(|| self.running.as_ref().and_then(|r| r.monitor_device.clone()));
                 let res = start_preview(data, gain, device.as_ref());
                 let _ = reply.send(res.map(|p| {
                     self.preview = Some(p);
@@ -781,7 +798,11 @@ impl ControlThread {
             (self.shared.events)(EngineEvent::FeedbackProtection);
         }
 
-        if self.preview.as_ref().is_some_and(|p| p.done.load(Ordering::Relaxed)) {
+        if self
+            .preview
+            .as_ref()
+            .is_some_and(|p| p.done.load(Ordering::Relaxed))
+        {
             self.preview = None;
             (self.shared.events)(EngineEvent::PreviewFinished);
         }
@@ -797,7 +818,10 @@ impl ControlThread {
             });
         if let Some((cfg, msg)) = failed {
             log::warn!("audio stream failed: {msg:?}; recovering");
-            self.shared.stats.stream_errors.fetch_add(1, Ordering::Relaxed);
+            self.shared
+                .stats
+                .stream_errors
+                .fetch_add(1, Ordering::Relaxed);
             self.teardown();
             self.recovering = Some((cfg.clone(), Instant::now() + Duration::from_millis(800)));
             self.set_status(EngineStatus {
@@ -816,7 +840,8 @@ impl ControlThread {
                         self.set_status(st);
                     }
                     Err(e) => {
-                        self.recovering = Some((cfg.clone(), Instant::now() + Duration::from_secs(2)));
+                        self.recovering =
+                            Some((cfg.clone(), Instant::now() + Duration::from_secs(2)));
                         self.set_status(EngineStatus {
                             state: EngineState::Recovering,
                             message: Some(e.to_string()),
@@ -841,7 +866,10 @@ impl ControlThread {
         if let Ok(mut s) = self.shared.scope.lock() {
             *s = None;
         }
-        self.shared.controls.ptt_pressed.store(false, Ordering::Relaxed);
+        self.shared
+            .controls
+            .ptt_pressed
+            .store(false, Ordering::Relaxed);
     }
 
     fn start(&mut self, cfg: EngineConfig) -> Result<EngineStatus, EngineError> {
@@ -855,7 +883,8 @@ impl ControlThread {
         })?;
         let virt_dev = match &cfg.virtual_output {
             Some(r) => Some(
-                find_device(Some(r), false).ok_or_else(|| EngineError::DeviceNotFound(r.name.clone()))?,
+                find_device(Some(r), false)
+                    .ok_or_else(|| EngineError::DeviceNotFound(r.name.clone()))?,
             ),
             None => None,
         };
@@ -876,7 +905,9 @@ impl ControlThread {
         let virt_name = virt_dev.as_ref().map(device_name);
         let mon_name = mon_dev.as_ref().map(device_name);
         let mon_type = mon_dev.as_ref().and_then(|d| {
-            d.description().ok().map(|x| format!("{:?}", x.device_type()).to_lowercase())
+            d.description()
+                .ok()
+                .map(|x| format!("{:?}", x.device_type()).to_lowercase())
         });
         let issues = routing::validate(&RoutingPlan {
             input_name: Some(&input_name),
@@ -885,7 +916,10 @@ impl ControlThread {
             monitor_type: mon_type.as_deref(),
             monitor_enabled: self.shared.controls.monitor_enabled.load(Ordering::Relaxed),
         });
-        if let Some(e) = issues.iter().find(|i| i.severity == routing::Severity::Error) {
+        if let Some(e) = issues
+            .iter()
+            .find(|i| i.severity == routing::Severity::Error)
+        {
             return Err(EngineError::Routing(e.detail.clone()));
         }
 
@@ -912,7 +946,15 @@ impl ControlThread {
             ));
             let errs = errors.clone();
             let (stream, used) = open_with_fallback(scfg, |c| {
-                dispatch_format!(fmt, build_output, dev, c, cell.clone(), errs.clone(), "virtual microphone")
+                dispatch_format!(
+                    fmt,
+                    build_output,
+                    dev,
+                    c,
+                    cell.clone(),
+                    errs.clone(),
+                    "virtual microphone"
+                )
             })
             .map_err(|e| EngineError::Stream(device_name(dev), e.to_string()))?;
             stream
@@ -939,7 +981,15 @@ impl ControlThread {
                     ));
                     let errs = errors.clone();
                     let res = open_with_fallback(scfg, |c| {
-                        dispatch_format!(fmt, build_output, dev, c, cell.clone(), errs.clone(), "monitor")
+                        dispatch_format!(
+                            fmt,
+                            build_output,
+                            dev,
+                            c,
+                            cell.clone(),
+                            errs.clone(),
+                            "monitor"
+                        )
                     });
                     match res {
                         Ok((stream, used)) if stream.play().is_ok() => {
@@ -977,7 +1027,15 @@ impl ControlThread {
         let errs = errors.clone();
         let controls = self.shared.controls.clone();
         let (istream, iused) = open_with_fallback(icfg, |c| {
-            dispatch_format!(ifmt, build_input, &input_dev, c, cell.clone(), controls.clone(), errs.clone())
+            dispatch_format!(
+                ifmt,
+                build_input,
+                &input_dev,
+                c,
+                cell.clone(),
+                controls.clone(),
+                errs.clone()
+            )
         })
         .map_err(|e| EngineError::Stream(input_name.clone(), e.to_string()))?;
         istream
@@ -1019,13 +1077,21 @@ impl ControlThread {
 // Preview player (local listening only — never routed to the virtual microphone)
 // ---------------------------------------------------------------------------
 
-fn start_preview(data: Arc<SoundData>, gain: f32, device: Option<&DeviceRef>) -> Result<Preview, EngineError> {
+fn start_preview(
+    data: Arc<SoundData>,
+    gain: f32,
+    device: Option<&DeviceRef>,
+) -> Result<Preview, EngineError> {
     let dev = find_device(device, false).ok_or_else(|| {
-        EngineError::DeviceNotFound(device.map(|d| d.name.clone()).unwrap_or_else(|| "default output".into()))
+        EngineError::DeviceNotFound(
+            device
+                .map(|d| d.name.clone())
+                .unwrap_or_else(|| "default output".into()),
+        )
     })?;
     let name = device_name(&dev);
-    let (cfg, fmt, _) =
-        chosen_config(&dev, false, PerformanceProfile::Balanced).map_err(|e| EngineError::Stream(name.clone(), e.to_string()))?;
+    let (cfg, fmt, _) = chosen_config(&dev, false, PerformanceProfile::Balanced)
+        .map_err(|e| EngineError::Stream(name.clone(), e.to_string()))?;
     let done = Arc::new(AtomicBool::new(false));
     let errors = Arc::new(ErrorSlot::default());
 
@@ -1080,7 +1146,9 @@ fn start_preview(data: Arc<SoundData>, gain: f32, device: Option<&DeviceRef>) ->
 
     let stream = dispatch_format!(fmt, build, &dev, &cfg, data, gain, done.clone(), errors)
         .map_err(|e| EngineError::Stream(name.clone(), e.to_string()))?;
-    stream.play().map_err(|e| EngineError::Stream(name, e.to_string()))?;
+    stream
+        .play()
+        .map_err(|e| EngineError::Stream(name, e.to_string()))?;
     Ok(Preview {
         _stream: stream,
         done,

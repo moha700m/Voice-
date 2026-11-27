@@ -115,7 +115,11 @@ impl NoiseGate {
             }
         }
         let target = if self.open { 1.0 } else { self.floor };
-        let c = if target > self.gain { self.att } else { self.rel };
+        let c = if target > self.gain {
+            self.att
+        } else {
+            self.rel
+        };
         self.gain = target + (self.gain - target) * c;
         x * self.gain
     }
@@ -186,7 +190,11 @@ impl Expander {
         } else {
             0.0
         };
-        let c = if target > self.gain_db { self.att } else { self.rel };
+        let c = if target > self.gain_db {
+            self.att
+        } else {
+            self.rel
+        };
         self.gain_db = target + (self.gain_db - target) * c;
         x * db_to_lin(self.gain_db)
     }
@@ -271,7 +279,11 @@ impl Compressor {
     pub fn process(&mut self, x: f32) -> f32 {
         let level_db = lin_to_db(self.env.process(x.abs()));
         let target = self.gain_computer(level_db);
-        let c = if target < self.gr_db { self.att } else { self.rel };
+        let c = if target < self.gr_db {
+            self.att
+        } else {
+            self.rel
+        };
         self.gr_db = target + (self.gr_db - target) * c;
         x * db_to_lin(self.gr_db) * self.makeup
     }
@@ -347,7 +359,11 @@ impl DeEsser {
         } else {
             0.0
         };
-        let c = if target < self.gr_db { self.att } else { self.rel };
+        let c = if target < self.gr_db {
+            self.att
+        } else {
+            self.rel
+        };
         self.gr_db = target + (self.gr_db - target) * c;
         // Refresh the shelf every 16 samples (cheap, and fast enough for 1 ms attack).
         if self.counter == 0 && !((self.gr_db - self.applied_db).abs() < 0.05) {
@@ -422,7 +438,11 @@ impl Agc {
             let rms_db = 10.0 * self.ms.max(1e-12).log10();
             if rms_db > -65.0 {
                 let desired = (self.target_db - rms_db).clamp(self.min_gain_db, self.max_gain_db);
-                let c = if desired > self.gain_db { self.up } else { self.down };
+                let c = if desired > self.gain_db {
+                    self.up
+                } else {
+                    self.down
+                };
                 self.gain_db = desired + (self.gain_db - desired) * c;
             }
         }

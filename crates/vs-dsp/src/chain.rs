@@ -193,7 +193,13 @@ impl DspChain {
         if self.hpf_t.set(m.hpf.enabled) {
             self.hpf.iter_mut().for_each(Biquad::reset);
         }
-        let hpf = Coeffs::new(FilterKind::HighPass, sr, m.hpf.freq_hz.clamp(20.0, 300.0), 0.707, 0.0);
+        let hpf = Coeffs::new(
+            FilterKind::HighPass,
+            sr,
+            m.hpf.freq_hz.clamp(20.0, 300.0),
+            0.707,
+            0.0,
+        );
         self.hpf.iter_mut().for_each(|b| b.set(hpf));
 
         let rn = m.noise.resolve();
@@ -339,9 +345,27 @@ impl DspChain {
         if self.clarity_t.set(clarity > 0.001) {
             self.clarity.iter_mut().for_each(Biquad::reset);
         }
-        self.clarity[0].set(Coeffs::new(FilterKind::Peak, sr, 300.0, 1.0, -2.5 * clarity));
-        self.clarity[1].set(Coeffs::new(FilterKind::Peak, sr, 3_200.0, 0.9, 6.0 * clarity));
-        self.clarity[2].set(Coeffs::new(FilterKind::HighShelf, sr, 10_000.0, 0.707, 3.0 * clarity));
+        self.clarity[0].set(Coeffs::new(
+            FilterKind::Peak,
+            sr,
+            300.0,
+            1.0,
+            -2.5 * clarity,
+        ));
+        self.clarity[1].set(Coeffs::new(
+            FilterKind::Peak,
+            sr,
+            3_200.0,
+            0.9,
+            6.0 * clarity,
+        ));
+        self.clarity[2].set(Coeffs::new(
+            FilterKind::HighShelf,
+            sr,
+            10_000.0,
+            0.707,
+            3.0 * clarity,
+        ));
 
         if self.echo_t.set(v.echo.enabled) {
             self.echo.clear();
@@ -546,13 +570,17 @@ impl DspChain {
             let band = &mut self.band;
             v = Self::serial(&mut self.band_t, v, |s| band.process(s));
             let eq = &mut self.eq;
-            v = Self::serial(&mut self.eq_t, v, |s| eq.iter_mut().fold(s, |acc, b| b.process(acc)));
+            v = Self::serial(&mut self.eq_t, v, |s| {
+                eq.iter_mut().fold(s, |acc, b| b.process(acc))
+            });
             let bass = &mut self.bass;
             v = Self::serial(&mut self.bass_t, v, |s| bass.process(s));
             let treble = &mut self.treble;
             v = Self::serial(&mut self.treble_t, v, |s| treble.process(s));
             let cl = &mut self.clarity;
-            v = Self::serial(&mut self.clarity_t, v, |s| cl.iter_mut().fold(s, |acc, b| b.process(acc)));
+            v = Self::serial(&mut self.clarity_t, v, |s| {
+                cl.iter_mut().fold(s, |acc, b| b.process(acc))
+            });
             let echo = &mut self.echo;
             v = Self::serial(&mut self.echo_t, v, |s| echo.process(s));
 
@@ -613,7 +641,11 @@ mod tests {
         let mut r = vec![0.0; x.len()];
         for (i, block) in x.chunks(256).enumerate() {
             let s = i * 256;
-            chain.process(block, &mut l[s..s + block.len()], &mut r[s..s + block.len()]);
+            chain.process(
+                block,
+                &mut l[s..s + block.len()],
+                &mut r[s..s + block.len()],
+            );
         }
         (l, r)
     }
@@ -630,7 +662,9 @@ mod tests {
             chain.set_params(&p);
             let (l, r) = run(&mut chain, &x);
             assert!(
-                l.iter().chain(r.iter()).all(|v| v.is_finite() && v.abs() <= 1.0),
+                l.iter()
+                    .chain(r.iter())
+                    .all(|v| v.is_finite() && v.abs() <= 1.0),
                 "preset {} produced invalid samples",
                 preset.id
             );
@@ -720,7 +754,10 @@ mod tests {
             {
                 let r = reduction_db(sig, mode);
                 assert!(r < expect[i], "{name} {mode:?}: only {r:.1} dB");
-                assert!(r <= last + 0.5, "{name}: {mode:?} weaker than previous mode");
+                assert!(
+                    r <= last + 0.5,
+                    "{name}: {mode:?} weaker than previous mode"
+                );
                 last = r;
             }
         }
@@ -744,7 +781,10 @@ mod tests {
             c.set_params(&p);
             let (l, _) = run(&mut c, &noisy);
             let change = rms_db(&l[96_000..]) - rms_db(&clean[96_000..]);
-            assert!(change.abs() < 3.0, "{mode:?}: speech level changed {change:.1} dB");
+            assert!(
+                change.abs() < 3.0,
+                "{mode:?}: speech level changed {change:.1} dB"
+            );
         }
     }
 
@@ -780,7 +820,11 @@ mod tests {
         q.voice = VoiceSettings::default();
         b.set_params(&q);
         let (m, _) = run(&mut b, &x);
-        let diff: f32 = l[24_000..].iter().zip(&m[24_000..]).map(|(a, b)| (a - b).abs()).sum();
+        let diff: f32 = l[24_000..]
+            .iter()
+            .zip(&m[24_000..])
+            .map(|(a, b)| (a - b).abs())
+            .sum();
         assert!(diff / 24_000.0 < 1e-3, "avg diff {}", diff / 24_000.0);
     }
 }
@@ -813,7 +857,9 @@ mod noise_tuning {
         for (name, sig) in [
             ("white", {
                 let mut r = crate::util::Rng::new(42);
-                (0..n).map(|_| (r.next_f32() * 2.0 - 1.0) * 0.03).collect::<Vec<f32>>()
+                (0..n)
+                    .map(|_| (r.next_f32() * 2.0 - 1.0) * 0.03)
+                    .collect::<Vec<f32>>()
             }),
             ("pink-45", pink_noise(n, -45.0, 1)),
             ("pink-35", pink_noise(n, -35.0, 7)),

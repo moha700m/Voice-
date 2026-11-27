@@ -397,7 +397,9 @@ mod tests {
         s.language = "en".into();
         s.audio.mic_volume = 0.5;
         s.voice.active_preset = "builtin:deep".into();
-        s.hotkeys.presets.insert("builtin:robot".into(), "Control+Alt+KeyR".into());
+        s.hotkeys
+            .presets
+            .insert("builtin:robot".into(), "Control+Alt+KeyR".into());
         save_json(&p, &s).unwrap();
         let back: AppSettings = load_json(&p);
         assert_eq!(s, back);
@@ -411,9 +413,11 @@ mod tests {
         let s: AppSettings = load_json(&p);
         assert_eq!(s, AppSettings::default());
         assert!(!p.exists());
-        assert!(fs::read_dir(&d)
+        assert!(fs::read_dir(&d).unwrap().any(|e| e
             .unwrap()
-            .any(|e| e.unwrap().file_name().to_string_lossy().contains("corrupt")));
+            .file_name()
+            .to_string_lossy()
+            .contains("corrupt")));
     }
 
     #[test]

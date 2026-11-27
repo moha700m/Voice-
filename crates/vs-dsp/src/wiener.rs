@@ -186,7 +186,11 @@ impl WienerDenoiser {
         // Light smoothing across frequency reduces musical noise.
         let mut prev = self.gain[0];
         for k in 0..HALF {
-            let next = if k + 1 < HALF { self.gain[k + 1] } else { self.gain[k] };
+            let next = if k + 1 < HALF {
+                self.gain[k + 1]
+            } else {
+                self.gain[k]
+            };
             let g = 0.25 * prev + 0.5 * self.gain[k] + 0.25 * next;
             prev = self.gain[k];
             self.prev_gain[k] = g;
@@ -262,6 +266,9 @@ mod tests {
         w.configure(true, -20.0);
         let y: Vec<f32> = mix.iter().map(|&v| w.process(v)).collect();
         let level_change = rms_db(&y[96_000..]) - rms_db(&speech[96_000 - LATENCY..n - LATENCY]);
-        assert!(level_change.abs() < 2.0, "speech level changed by {level_change} dB");
+        assert!(
+            level_change.abs() < 2.0,
+            "speech level changed by {level_change} dB"
+        );
     }
 }

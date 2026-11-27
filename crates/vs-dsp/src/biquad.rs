@@ -54,7 +54,14 @@ impl Coeffs {
         let (b0, b1, b2, a0, a1, a2) = match kind {
             FilterKind::LowPass => {
                 let b1 = 1.0 - cos_w0;
-                (b1 * 0.5, b1, b1 * 0.5, 1.0 + alpha, -2.0 * cos_w0, 1.0 - alpha)
+                (
+                    b1 * 0.5,
+                    b1,
+                    b1 * 0.5,
+                    1.0 + alpha,
+                    -2.0 * cos_w0,
+                    1.0 - alpha,
+                )
             }
             FilterKind::HighPass => {
                 let b1 = -(1.0 + cos_w0);
@@ -152,7 +159,11 @@ pub struct Biquad {
 
 impl Biquad {
     pub fn new(c: Coeffs) -> Self {
-        Self { c, z1: 0.0, z2: 0.0 }
+        Self {
+            c,
+            z1: 0.0,
+            z2: 0.0,
+        }
     }
 
     pub fn design(kind: FilterKind, sample_rate: f32, freq: f32, q: f32, gain_db: f32) -> Self {

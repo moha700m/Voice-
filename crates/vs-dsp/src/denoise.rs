@@ -356,7 +356,10 @@ mod tests {
             let out: Vec<f32> = noise.iter().map(|&x| ns.process(x)).collect();
             reduction.push(lin_to_db(rms(&out[96_000..]) / rms(&noise[96_000..])));
         }
-        assert!(reduction[0] > reduction[1] && reduction[1] > reduction[2], "{reduction:?}");
+        assert!(
+            reduction[0] > reduction[1] && reduction[1] > reduction[2],
+            "{reduction:?}"
+        );
         assert!(reduction[0] > -8.0 && reduction[0] < -3.0, "{reduction:?}");
     }
 

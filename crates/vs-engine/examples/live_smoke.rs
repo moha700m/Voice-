@@ -18,7 +18,12 @@ fn main() {
             .position(|a| a == flag)
             .and_then(|i| args.get(i + 1).cloned())
     };
-    let named = |n: Option<String>| n.map(|name| DeviceRef { id: String::new(), name });
+    let named = |n: Option<String>| {
+        n.map(|name| DeviceRef {
+            id: String::new(),
+            name,
+        })
+    };
     let seconds: u64 = get("--seconds").and_then(|s| s.parse().ok()).unwrap_or(4);
 
     let engine = AudioEngine::new(|e| match e {
@@ -48,7 +53,13 @@ fn main() {
     match engine.start(cfg) {
         Ok(st) => println!(
             "started: input={:?} virtual={:?} monitor={:?} issues={:?}",
-            st.input.map(|i| (i.device_name, i.sample_rate, i.channels, i.sample_format, i.buffer_frames)),
+            st.input.map(|i| (
+                i.device_name,
+                i.sample_rate,
+                i.channels,
+                i.sample_format,
+                i.buffer_frames
+            )),
             st.virtual_output.map(|i| (i.device_name, i.sample_rate)),
             st.monitor.map(|i| (i.device_name, i.sample_rate)),
             st.issues.iter().map(|i| i.code).collect::<Vec<_>>()

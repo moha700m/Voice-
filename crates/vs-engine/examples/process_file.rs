@@ -50,7 +50,11 @@ fn main() {
         eprintln!("cannot decode {}: {e}", input.display());
         std::process::exit(1);
     });
-    let mono: Vec<f32> = clip.samples.chunks(2).map(|f| 0.5 * (f[0] + f[1])).collect();
+    let mono: Vec<f32> = clip
+        .samples
+        .chunks(2)
+        .map(|f| 0.5 * (f[0] + f[1]))
+        .collect();
     let mut params = DspParams {
         voice: p.voice,
         ..Default::default()

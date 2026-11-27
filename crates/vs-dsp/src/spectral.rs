@@ -276,7 +276,11 @@ impl SpectralVoice {
         self.out_spec[half - 1].im = 0.0;
         if self
             .c2r
-            .process_with_scratch(&mut self.out_spec, &mut self.time_buf, &mut self.c2r_scratch)
+            .process_with_scratch(
+                &mut self.out_spec,
+                &mut self.time_buf,
+                &mut self.c2r_scratch,
+            )
             .is_err()
         {
             return;
@@ -297,7 +301,11 @@ impl SpectralVoice {
         }
         if self
             .c2r
-            .process_with_scratch(&mut self.cep_spec, &mut self.cep_time, &mut self.c2r_scratch)
+            .process_with_scratch(
+                &mut self.cep_spec,
+                &mut self.cep_time,
+                &mut self.c2r_scratch,
+            )
             .is_err()
         {
             self.env_log.fill(0.0);
@@ -311,7 +319,11 @@ impl SpectralVoice {
         }
         if self
             .r2c
-            .process_with_scratch(&mut self.cep_time, &mut self.cep_spec, &mut self.r2c_scratch)
+            .process_with_scratch(
+                &mut self.cep_time,
+                &mut self.cep_spec,
+                &mut self.r2c_scratch,
+            )
             .is_err()
         {
             self.env_log.fill(0.0);
@@ -556,7 +568,9 @@ mod tests {
         let lat = sv.latency() as i64;
         let mut best = (0i64, f32::MIN);
         for d in lat - 64..lat + 64 {
-            let c: f32 = (8_000..20_000).map(|i| y[i] * x[(i as i64 - d) as usize]).sum();
+            let c: f32 = (8_000..20_000)
+                .map(|i| y[i] * x[(i as i64 - d) as usize])
+                .sum();
             if c > best.1 {
                 best = (d, c);
             }
@@ -676,4 +690,3 @@ mod tests {
         assert_eq!(sv.latency(), 0);
     }
 }
-

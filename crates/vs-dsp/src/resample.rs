@@ -132,8 +132,7 @@ impl Resampler {
             return;
         }
         let ch = self.channels;
-        self.buf
-            .copy_within(first_needed * ch..self.len * ch, 0);
+        self.buf.copy_within(first_needed * ch..self.len * ch, 0);
         self.len -= first_needed;
         self.pos -= first_needed as f64;
     }
@@ -187,7 +186,12 @@ impl Resampler {
 }
 
 /// Offline conversion of an interleaved buffer.
-pub fn resample_interleaved(input: &[f32], channels: usize, in_rate: u32, out_rate: u32) -> Vec<f32> {
+pub fn resample_interleaved(
+    input: &[f32],
+    channels: usize,
+    in_rate: u32,
+    out_rate: u32,
+) -> Vec<f32> {
     if in_rate == out_rate {
         return input.to_vec();
     }

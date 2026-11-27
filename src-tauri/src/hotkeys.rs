@@ -135,7 +135,13 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, shortcut: &Shortcut, event: Shortc
     let Some(state) = app.try_state::<AppState>() else {
         return;
     };
-    let action = state.hotkeys.map.lock().unwrap().get(&shortcut.id()).cloned();
+    let action = state
+        .hotkeys
+        .map
+        .lock()
+        .unwrap()
+        .get(&shortcut.id())
+        .cloned();
     let Some(action) = action else {
         return;
     };
@@ -182,9 +188,6 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, shortcut: &Shortcut, event: Shortc
             Action::PushToTalk => Ok(()),
         };
         let _ = &app;
-        core.emit(
-            "hotkey",
-            json!({ "action": label, "error": result.err() }),
-        );
+        core.emit("hotkey", json!({ "action": label, "error": result.err() }));
     });
 }

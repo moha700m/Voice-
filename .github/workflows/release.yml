@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag like `v0.1.0` (or run manually) to build the signed-off Windows installers and attach
+# them to a draft GitHub release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: 'Voice Studio ${{ github.ref_name }}'
+          releaseBody: |
+            Windows installers for Voice Studio.
+            - `*-setup.exe` — recommended installer (per-user, no admin rights needed)
+            - `*.msi` — for managed/enterprise deployment
+            The virtual microphone requires the free VB-CABLE driver: https://vb-audio.com/Cable/
+          releaseDraft: true
+          prerelease: false
+          args: --bundles nsis,msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-studio-windows-release
+          path: |
+            target/release/bundle/nsis/*.exe
+            target/release/bundle/msi/*.msi

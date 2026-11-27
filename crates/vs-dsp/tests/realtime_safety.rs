@@ -61,7 +61,12 @@ fn processing_never_allocates() {
     let mut r = vec![0.0f32; 480];
     // Warm-up: lets RNNoise's FFT dependency create its per-thread scratch (see test below).
     chain.process(&input[..960], &mut vec![0.0; 960], &mut vec![0.0; 960]);
-    let modes = [NoiseMode::Off, NoiseMode::Low, NoiseMode::Medium, NoiseMode::Strong];
+    let modes = [
+        NoiseMode::Off,
+        NoiseMode::Low,
+        NoiseMode::Medium,
+        NoiseMode::Strong,
+    ];
     let mut params: Vec<DspParams> = Vec::new();
     for (i, p) in presets.iter().enumerate() {
         let mut d = DspParams {
@@ -107,7 +112,9 @@ fn processing_never_allocates() {
 #[test]
 fn noise_suppressor_allocates_only_on_first_use_per_thread() {
     use vs_dsp::denoise::{DenoiseConfig, NoiseSuppressor};
-    let x: Vec<f32> = (0..48_000).map(|i| 0.2 * (i as f32 * 0.031).sin()).collect();
+    let x: Vec<f32> = (0..48_000)
+        .map(|i| 0.2 * (i as f32 * 0.031).sin())
+        .collect();
     std::thread::spawn(move || {
         let mut ns = NoiseSuppressor::new(48_000.0);
         ns.configure(DenoiseConfig::default());

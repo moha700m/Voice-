@@ -64,7 +64,13 @@ pub struct ResolvedNoise {
 
 impl NoiseParams {
     pub fn resolve(&self) -> ResolvedNoise {
-        let r = |enabled, strength, vad_gate, vad_threshold, vad_gate_range_db, stationary, stationary_floor_db| {
+        let r = |enabled,
+                 strength,
+                 vad_gate,
+                 vad_threshold,
+                 vad_gate_range_db,
+                 stationary,
+                 stationary_floor_db| {
             ResolvedNoise {
                 enabled,
                 strength,
@@ -414,6 +420,9 @@ mod tests {
             serde_json::to_string(&BandMode::WalkieTalkie).unwrap(),
             "\"walkie_talkie\""
         );
-        assert_eq!(serde_json::to_string(&NoiseMode::Strong).unwrap(), "\"strong\"");
+        assert_eq!(
+            serde_json::to_string(&NoiseMode::Strong).unwrap(),
+            "\"strong\""
+        );
     }
 }
